@@ -236,6 +236,32 @@ const elCompass = document.getElementById('compass-widget');
 const elCompassArrow = document.getElementById('compass-arrow');
 const elCompassLabel = document.getElementById('compass-label');
 const elMinimap = document.getElementById('minimap');
+const elMobileControls = document.getElementById('mobile-controls');
+const elBtnMobileCam = document.getElementById('btn-mobile-cam');
+const isTouchDevice = () => window.matchMedia('(hover: none) and (pointer: coarse)').matches || window.innerWidth <= 900;
+
+document.querySelectorAll('.touch-btn[data-key]').forEach((btn) => {
+  const code = btn.getAttribute('data-key');
+  const press = (e) => { e.preventDefault(); keys[code] = true; };
+  const release = (e) => { e.preventDefault(); keys[code] = false; };
+  btn.addEventListener('pointerdown', press);
+  btn.addEventListener('pointerup', release);
+  btn.addEventListener('pointercancel', release);
+  btn.addEventListener('pointerleave', release);
+});
+
+elBtnMobileCam?.addEventListener('click', () => {
+  if (state.mode !== 'flight') return;
+  if (state.cameraMode === 'chase') {
+    state.cameraMode = 'cockpit';
+    if (elCockpit) elCockpit.style.display = 'flex';
+    if (planeMesh) planeMesh.visible = false;
+  } else {
+    state.cameraMode = 'chase';
+    if (elCockpit) elCockpit.style.display = 'none';
+    if (planeMesh) planeMesh.visible = true;
+  }
+});
 const minimapCtx = elMinimap ? elMinimap.getContext('2d') : null;
 
 function drawMinimap() {
@@ -758,6 +784,7 @@ async function enterFlightMode() {
   elHud.style.display = 'flex';
   elCompass.style.display = 'flex';
   if (elMinimap) elMinimap.style.display = 'block';
+  if (elMobileControls && isTouchDevice()) elMobileControls.style.display = 'flex';
   elBtnHangar.style.display = 'inline-flex';
 
   const startCity = getCity(state.currentCityId);
@@ -849,6 +876,7 @@ async function enterHangarMode() {
   elCompass.style.display = 'none';
   if (elBoardingWidget) elBoardingWidget.style.display = 'none';
   if (elMinimap) elMinimap.style.display = 'none';
+  if (elMobileControls) elMobileControls.style.display = 'none';
   elBtnHangar.style.display = 'none';
   await rebuildPlane();
   renderHangarUI();

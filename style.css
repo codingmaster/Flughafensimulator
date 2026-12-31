@@ -544,3 +544,113 @@ kbd {
   height: 0%;
   background: linear-gradient(0deg, #22c55e, #facc15, #ef4444);
 }
+
+/* Mobile / Touch-Steuerung */
+.mobile-controls {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 92px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.touch-pad, .touch-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.touch-row {
+  display: flex;
+  gap: 6px;
+}
+
+.touch-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 150px;
+}
+
+.touch-btn {
+  min-width: 52px;
+  height: 52px;
+  padding: 0 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.65);
+  color: #f8fafc;
+  font-size: 15px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-btn:active {
+  background: rgba(56, 189, 248, 0.55);
+  transform: scale(0.95);
+}
+
+.touch-btn.accent { background: rgba(34, 197, 94, 0.55); }
+.touch-btn.danger { background: rgba(239, 68, 68, 0.55); }
+
+@media (max-width: 900px) {
+  .topbar {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .brand, .pill, .btn-secondary {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .hangar-panel {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 54vh;
+    padding: 10px;
+  }
+  .flight-hud {
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    transform: none;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .hud-card { min-width: 58px; }
+  .hud-card strong { font-size: 12px; }
+  .hud-controls { display: none; }
+  .minimap {
+    top: 56px;
+    bottom: auto;
+    left: 8px;
+    width: 112px;
+    height: 132px;
+  }
+  .compass-widget {
+    top: 56px;
+    padding: 4px 10px;
+  }
+  .cockpit-dash {
+    height: 220px;
+    padding: 12px 10px 98px;
+    gap: 8px;
+  }
+  .gauge, .horizon-wrap { width: 64px; height: 64px; }
+  .gauge strong { font-size: 15px; }
+  .yoke-wrap { display: none; }
+}
