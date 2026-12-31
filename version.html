@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flughafensimulator – Version</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      max-width: 560px;
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    .meta { color: #38bdf8; font-weight: 600; margin-bottom: 18px; }
+    ul { color: #cbd5e1; line-height: 1.7; padding-left: 20px; }
+    a {
+      display: inline-block;
+      margin-top: 18px;
+      color: #0f172a;
+      background: #38bdf8;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Flughafensimulator</h1>
+    <div class="meta">Version: v0.11.0 · Deployed: 2026-12-27 19:24 CET</div>
+    <p>Aktuell gerenderter Stand:</p>
+    <ul>
+      <li>Europa-Karte: 5 deutsche (München, Frankfurt, Köln/Bonn, Berlin, Hamburg) + 4 europäische Flughäfen (Paris, London, Wien, Rom)</li>
+      <li>Größere Abstände zwischen den Städten &amp; eingezeichnete Ländergrenzen (3D &amp; Minimap)</li>
+      <li>Sehenswürdigkeiten (Fernsehturm, Frauenkirche, Messeturm, Kölner Dom, Elbphilharmonie, Eiffelturm, Big Ben, Riesenrad, Kolosseum)</li>
+      <li>Minimap unten links mit Route, Checkpoints &amp; Zielmarkierung</li>
+      <li>Kompass-Richtungspfeil oben mittig &amp; Ziel-Lichtsäule</li>
+      <li>Cockpit-View (Taste 2) &amp; Außenansicht (Taste 1)</li>
+      <li>Flugzeug-Baukasten mit Live-Vorschau, Kauf-Bestätigung &amp; High-Tier-Upgrades</li>
+      <li>Speichern in <code>localStorage</code> + JSON-Export/Import</li>
+      <li>Sprit-System, Tanken an Flughäfen &amp; Gebäude-Kollisionen</li>
+    </ul>
+    <a href="index.html">→ Zum Spiel</a>
+  </div>
+</body>
+</html>

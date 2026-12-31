@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flughafensimulator – Phase 1</title>
+  <link rel="stylesheet" href="style.css?v=20261227" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Obere Leiste -->
+  <header class="topbar">
+    <div class="brand">
+      <img id="game-logo" alt="Logo" style="display:none; height:32px;" />
+      <strong>Flughafensimulator</strong>
+      <span class="badge">MVP</span>
+    </div>
+    <div class="status-pills">
+      <div class="pill">💰 <span id="money-display">500 €</span></div>
+      <div class="pill">⭐ <span id="xp-display">0 XP</span></div>
+      <div class="pill">📍 <span id="city-display">München (MUC)</span></div>
+      <button id="btn-export-save" class="btn-secondary" title="Spielstand als JSON-Datei speichern">💾 Speichern</button>
+      <button id="btn-import-save" class="btn-secondary" title="Spielstand aus JSON-Datei laden">📂 Laden</button>
+      <input id="input-import-save" type="file" accept=".json" style="display:none;" />
+      <button id="btn-hangar" class="btn-secondary" style="display:none;">🛠 Hangar</button>
+    </div>
+  </header>
+
+  <!-- Hangar / Baukasten -->
+  <aside id="hangar-panel" class="hangar-panel">
+    <h2>Flugzeug-Baukasten</h2>
+    <div class="color-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <h3 style="margin:0;">Meine Flotte</h3>
+        <div style="display:flex; gap:4px;">
+          <button id="btn-buy-plane" class="btn-secondary" style="padding:4px 6px; font-size:10px;">+ Flieger (12.500 €)</button>
+          <button id="btn-buy-heli" class="btn-secondary" style="padding:4px 6px; font-size:10px;">+ Heli (15.000 €)</button>
+        </div>
+      </div>
+      <div id="fleet-list" style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:4px;"></div>
+      <select id="plane-role-select" style="width:100%; padding:5px 8px; border-radius:8px; background:#1e293b; color:#f8fafc; border:1px solid rgba(255,255,255,0.18); font-size:12px;">
+        <option value="Passagier">Zweck: Passagier (Standard 1.0×)</option>
+        <option value="Fracht">Zweck: Fracht (+25% Erlös)</option>
+        <option value="VIP">Zweck: VIP-Jet (+50% Erlös)</option>
+      </select>
+    </div>
+    <div id="plane-stats" class="stats-grid"></div>
+    <div id="parts-container" class="parts-container"></div>
+    <div class="color-section">
+      <h3>Lackierung</h3>
+      <div id="colors-container" class="colors-container"></div>
+    </div>
+    <div class="color-section">
+      <h3>Zielstadt</h3>
+      <div style="display:flex; gap:6px;">
+        <select id="dest-select" style="flex:1; padding:8px; border-radius:8px; background:#1e293b; color:#f8fafc; border:1px solid rgba(255,255,255,0.18); font-size:13px;"></select>
+        <button id="btn-random-dest" class="btn-secondary" style="padding:6px 10px;" title="Zufälliges unbesuchtes Ziel">🎲</button>
+      </div>
+    </div>
+    <div class="color-section">
+      <h3>Besuchte Flughäfen (<span id="visited-count">1</span>/<span id="total-cities">10</span>)</h3>
+      <div id="cities-checklist" style="max-height:110px; overflow-y:auto; font-size:12px; display:grid; grid-template-columns:1fr 1fr; gap:3px; color:#cbd5e1;"></div>
+    </div>
+    <div id="purchase-bar" style="display:none; background:rgba(14,165,233,0.18); border:1px solid #38bdf8; border-radius:10px; padding:8px;">
+      <div id="purchase-text" style="font-size:12px; margin-bottom:6px; font-weight:600;"></div>
+      <div style="display:flex; gap:6px;">
+        <button id="btn-confirm-buy" class="btn-primary" style="flex:1; padding:7px 8px; font-size:12px;">✅ Kaufen</button>
+        <button id="btn-cancel-buy" class="btn-secondary" style="padding:7px 10px; font-size:12px;">Abbrechen</button>
+      </div>
+    </div>
+    <button id="btn-fly" class="btn-primary">Starten</button>
+  </aside>
+
+  <!-- Flug-HUD -->
+  <div id="flight-hud" class="flight-hud" style="display:none;">
+    <div class="hud-card"><span>Tempo</span><strong id="hud-speed">0 km/h</strong></div>
+    <div class="hud-card"><span>Schub</span><strong id="hud-throttle">0%</strong></div>
+    <div class="hud-card"><span>Höhe</span><strong id="hud-alt">0 m</strong></div>
+    <div class="hud-card"><span>Sprit</span><strong id="hud-fuel">100%</strong></div>
+    <button id="btn-refuel" class="btn-secondary" style="display:none; padding:6px 10px; font-size:12px;">⛽ Tanken</button>
+    <div class="hud-card"><span>Ziel</span><strong id="hud-dest">Seestadt</strong></div>
+    <div class="hud-controls">
+      <kbd>1</kbd> Außen &nbsp;|&nbsp;
+      <kbd>2</kbd> Cockpit &nbsp;|&nbsp;
+      <kbd>←</kbd>/<kbd>→</kbd> Lenken &nbsp;|&nbsp;
+      <kbd>↓</kbd>/<kbd>↑</kbd> Steigen/Sinken &nbsp;|&nbsp;
+      <kbd>W</kbd>/<kbd>S</kbd> Tempo &nbsp;|&nbsp;
+      <kbd>A</kbd> Bremse &nbsp;|&nbsp;
+      <kbd>D</kbd> Stabilisieren
+    </div>
+  </div>
+
+  <!-- Cockpit-Overlay (Taste 2) -->
+  <div id="cockpit-overlay" class="cockpit-overlay" style="display:none;">
+    <img id="cockpit-frame-img" alt="" style="display:none;" />
+    <div class="cockpit-dash">
+      <div class="gauge">
+        <span class="gauge-label">Tempo</span>
+        <strong id="cp-speed">0</strong>
+        <small>km/h</small>
+      </div>
+      <div class="horizon-wrap">
+        <div id="cp-horizon" class="horizon">
+          <div class="horizon-ground"></div>
+          <div class="horizon-line"></div>
+        </div>
+        <div class="horizon-reticle"></div>
+      </div>
+      <div class="yoke-wrap">
+        <div id="cp-yoke" class="yoke">
+          <div class="yoke-grip left"></div>
+          <div class="yoke-bar"></div>
+          <div class="yoke-grip right"></div>
+          <div class="yoke-hub"></div>
+        </div>
+      </div>
+      <div class="gauge">
+        <span class="gauge-label">Höhe</span>
+        <strong id="cp-alt">0</strong>
+        <small>m</small>
+      </div>
+      <div class="throttle-wrap">
+        <span class="gauge-label">Schub</span>
+        <div class="throttle-track">
+          <div id="cp-throttle-fill" class="throttle-fill"></div>
+        </div>
+        <small id="cp-throttle">0%</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kompass-Richtungspfeil im Flug -->
+  <div id="compass-widget" class="compass-widget" style="display:none;">
+    <div id="compass-arrow" class="compass-arrow">▲</div>
+    <div id="compass-label" class="compass-label">Kurs halten</div>
+  </div>
+
+  <!-- Boarding-Fortschrittsbalken -->
+  <div id="boarding-widget" class="compass-widget" style="display:none; top:128px; min-width:220px;">
+    <div id="boarding-label" style="font-size:12px; font-weight:700; color:#facc15; margin-bottom:4px;">🧍 Boarding läuft…</div>
+    <div style="width:100%; height:8px; background:#334155; border-radius:4px; overflow:hidden;">
+      <div id="boarding-fill" style="height:100%; width:0%; background:#22c55e; transition:width 0.1s linear;"></div>
+    </div>
+  </div>
+
+  <!-- Minimap (unten links) -->
+  <canvas id="minimap" width="160" height="190" class="minimap" style="display:none;"></canvas>
+
+  <!-- Hinweis-Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Game-Over-Overlay -->
+  <div id="gameover-overlay" class="overlay" style="display:none;">
+    <div class="overlay-card">
+      <h2>Game Over</h2>
+      <p id="gameover-reason">Du bist neben der Landebahn gelandet.</p>
+      <div class="overlay-actions">
+        <button id="btn-retry" class="btn-primary">Erneut versuchen</button>
+        <button id="btn-gameover-hangar" class="btn-secondary">🛠 Hangar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ziel-erreicht / Nächstes-Level-Overlay -->
+  <div id="levelcomplete-overlay" class="overlay" style="display:none;">
+    <div class="overlay-card" style="border-color:#22c55e;">
+      <h2 id="levelcomplete-title" style="color:#4ade80;">Gelandet!</h2>
+      <p id="levelcomplete-text">Super Landung!</p>
+      <div class="overlay-actions">
+        <button id="btn-next-level" class="btn-primary">Nächstes Level</button>
+        <button id="btn-complete-hangar" class="btn-secondary">🛠 Hangar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/game.js?v=20261227"></script>
+</body>
+</html>
