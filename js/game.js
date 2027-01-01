@@ -308,11 +308,11 @@ function renderMapToCanvas(ctx, w, h, big = false) {
     }
   }
 
-  // Welt-Grenzen (20 Städte inkl. New York, Rio, Dubai, Tokio)
-  const minX = -2550;
-  const maxX = 3650;
-  const minZ = -2400;
-  const maxZ = 2400;
+  // Welt-Grenzen für alle 30 Flughäfen (inkl. Kanada, Argentinien, Südafrika, Antarktika, China, Australien)
+  const minX = -3250;
+  const maxX = 4150;
+  const minZ = -2450;
+  const maxZ = 3950;
   const pad = big ? 28 : 12;
   const toMap = (x, z) => ({
     mx: pad + ((x - minX) / (maxX - minX)) * (w - pad * 2),
