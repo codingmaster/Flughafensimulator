@@ -397,6 +397,119 @@ function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
     cityGroup.add(hill, body, arms);
     reg(-68, -32, 34, 62, 34);
     label('Christusstatue', -68, 72, -32);
+  } else if (cityId === 'telaviv') {
+    // Azrieli-Türme (rund, dreieckig, eckig)
+    const gMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.75, roughness: 0.2 });
+    const roundT = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 52, 16), gMat);
+    roundT.position.set(-60, 26, -32);
+    const triT = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 46, 3), gMat);
+    triT.position.set(-80, 23, -24);
+    const sqT = new THREE.Mesh(new THREE.BoxGeometry(13, 40, 13), gMat);
+    sqT.position.set(-44, 20, -24);
+    cityGroup.add(roundT, triT, sqT);
+    reg(-60, -30, 44, 52, 24);
+    label('Azrieli-Türme', -60, 62, -32);
+  } else if (cityId === 'peking') {
+    // Himmelstempel (Pagode mit blauem Dach)
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(18, 22, 10, 16), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }));
+    base.position.set(-62, 5, -30);
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(13, 13, 16, 16), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+    wall.position.set(-62, 18, -30);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(18, 16, 16), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
+    roof.position.set(-62, 34, -30);
+    cityGroup.add(base, wall, roof);
+    reg(-62, -30, 36, 42, 36);
+    label('Himmelstempel', -62, 50, -30);
+  } else if (cityId === 'sydney') {
+    // Sydney Opera House (weiße Segelschalen)
+    const sailMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(44, 6, 22), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+    base.position.set(-66, 3, -30);
+    cityGroup.add(base);
+    [-12, 0, 12].forEach((dx, idx) => {
+      const sail = new THREE.Mesh(new THREE.ConeGeometry(9 + idx * 1.5, 22 + idx * 4, 4), sailMat);
+      sail.position.set(-66 + dx, 14, -30);
+      sail.rotation.z = -0.25;
+      cityGroup.add(sail);
+    });
+    reg(-66, -30, 44, 30, 22);
+    label('Opernhaus', -66, 38, -30);
+  } else if (cityId === 'kapstadt') {
+    // Tafelberg (flaches Plateau)
+    const table = new THREE.Mesh(
+      new THREE.BoxGeometry(72, 34, 36),
+      new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 })
+    );
+    table.position.set(-76, 17, -40);
+    cityGroup.add(table);
+    reg(-76, -40, 72, 34, 36);
+    label('Tafelberg', -76, 44, -40);
+  } else if (cityId === 'antarktika') {
+    // Polar-Forschungsstation & Eisberg
+    const st = new THREE.Mesh(
+      new THREE.BoxGeometry(28, 12, 16),
+      new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 })
+    );
+    st.position.set(-60, 6, -28);
+    const ice = new THREE.Mesh(
+      new THREE.ConeGeometry(24, 38, 6),
+      new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.3 })
+    );
+    ice.position.set(-96, 19, -36);
+    cityGroup.add(st, ice);
+    reg(-78, -32, 56, 38, 36);
+    label('McMurdo-Station', -68, 44, -30);
+  } else if (cityId === 'mumbai') {
+    // Gateway of India
+    const archMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.8 });
+    const g1 = new THREE.Mesh(new THREE.BoxGeometry(28, 22, 12), archMat);
+    g1.position.set(-62, 11, -30);
+    cityGroup.add(g1);
+    reg(-62, -30, 28, 22, 12);
+    label('Gateway of India', -62, 32, -30);
+  } else if (cityId === 'bangkok') {
+    // Wat Arun (goldener Stufentempel)
+    const gold = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.65, roughness: 0.35 });
+    const b1 = new THREE.Mesh(new THREE.BoxGeometry(22, 12, 22), gold);
+    b1.position.set(-62, 6, -30);
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(10, 38, 8), gold);
+    sp.position.set(-62, 31, -30);
+    cityGroup.add(b1, sp);
+    reg(-62, -30, 22, 50, 22);
+    label('Wat Arun', -62, 58, -30);
+  } else if (cityId === 'toronto') {
+    // CN Tower
+    const cMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 3.8, 86, 12), cMat);
+    shaft.position.set(-62, 43, -32);
+    const pod = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 6.2, 6, 16), cMat);
+    pod.position.set(-62, 68, -32);
+    cityGroup.add(shaft, pod);
+    reg(-62, -32, 14, 86, 14);
+    label('CN Tower', -62, 96, -32);
+  } else if (cityId === 'mexiko') {
+    // Sonnenpyramide (Stufenpyramide)
+    const stMat = new THREE.MeshStandardMaterial({ color: 0xa8a29e, roughness: 0.9 });
+    const l1 = new THREE.Mesh(new THREE.BoxGeometry(38, 12, 38), stMat);
+    l1.position.set(-68, 6, -34);
+    const l2 = new THREE.Mesh(new THREE.BoxGeometry(26, 12, 26), stMat);
+    l2.position.set(-68, 18, -34);
+    const l3 = new THREE.Mesh(new THREE.BoxGeometry(14, 10, 14), stMat);
+    l3.position.set(-68, 29, -34);
+    cityGroup.add(l1, l2, l3);
+    reg(-68, -34, 38, 34, 38);
+    label('Sonnenpyramide', -68, 44, -34);
+  } else if (cityId === 'buenosaires') {
+    // Obelisk
+    const ob = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.2, 4.2, 68, 4),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
+    );
+    ob.rotation.y = Math.PI / 4;
+    ob.position.set(-60, 34, -30);
+    cityGroup.add(ob);
+    reg(-60, -30, 10, 68, 10);
+    label('Obelisk', -60, 78, -30);
   }
 }
 
