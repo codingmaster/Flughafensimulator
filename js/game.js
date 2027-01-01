@@ -214,9 +214,18 @@ function triggerCrashEffect(reason) {
     elCrashFlash.classList.add('active');
     setTimeout(() => elCrashFlash.classList.remove('active'), 320);
   }
-  // Einfache 3D-Explosionspartikel am Flugzeug
+  // Einfache 3D-Explosionspartikel + Explosions-Sprite am Flugzeug
   if (planeMesh) {
     const pos = planeMesh.position.clone();
+    if (explosionTex) {
+      const boom = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: explosionTex, transparent: true, depthWrite: false })
+      );
+      boom.position.copy(pos);
+      boom.scale.set(22, 22, 1);
+      scene.add(boom);
+      crashParticles.push({ mesh: boom, vx: 0, vy: 4, vz: 0, life: 0.75 });
+    }
     for (let i = 0; i < 18; i++) {
       const p = new THREE.Mesh(
         new THREE.BoxGeometry(1.4, 1.4, 1.4),
@@ -276,9 +285,19 @@ const elWorldmapCanvas = document.getElementById('worldmap-canvas');
 const elBtnCloseWorldmap = document.getElementById('btn-close-worldmap');
 const worldmapCtx = elWorldmapCanvas ? elWorldmapCanvas.getContext('2d') : null;
 
+const worldmapBgImg = new Image();
+worldmapBgImg.src = 'assets/images/worldmap_bg.png';
+let explosionTex = null;
+loadOptionalTexture(THREE, 'explosionSprite').then((tex) => { explosionTex = tex; });
+
 function renderMapToCanvas(ctx, w, h, big = false) {
   if (!ctx || !planeMesh) return;
   ctx.clearRect(0, 0, w, h);
+
+  // Eigenes Weltkarten-Bild als Hintergrund nutzen, falls geladen
+  if (big && worldmapBgImg.complete && worldmapBgImg.naturalWidth > 0) {
+    ctx.drawImage(worldmapBgImg, 0, 0, w, h);
+  }
 
   // Welt-Grenzen (20 Städte inkl. New York, Rio, Dubai, Tokio)
   const minX = -2550;

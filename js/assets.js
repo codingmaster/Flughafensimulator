@@ -14,6 +14,15 @@ export const ASSET_MANIFEST = {
   waterTexture: { path: 'assets/images/water_tex.png', fallbackColor: '#0284c7' },
   buildingTexture: { path: 'assets/images/building_tex.png', fallbackColor: '#94a3b8' },
   skyTexture: { path: 'assets/images/sky_bg.png', fallbackColor: '#87ceeb' },
+  desertTexture: { path: 'assets/images/desert_tex.png', fallbackColor: '#d97706' },
+  mountainTexture: { path: 'assets/images/mountain_tex.png', fallbackColor: '#64748b' },
+  helipadTexture: { path: 'assets/images/helipad_tex.png', fallbackColor: '#334155' },
+  terminalTexture: { path: 'assets/images/terminal_tex.png', fallbackColor: '#0ea5e9' },
+  cloudSprite: { path: 'assets/images/cloud_sprite.png', fallbackColor: '#ffffff' },
+  explosionSprite: { path: 'assets/images/explosion_sprite.png', fallbackColor: '#f97316' },
+  brickLandmarkTexture: { path: 'assets/images/brick_landmark_tex.png', fallbackColor: '#991b1b' },
+  marbleLandmarkTexture: { path: 'assets/images/marble_landmark_tex.png', fallbackColor: '#f1f5f9' },
+  worldmapBg: { path: 'assets/images/worldmap_bg.png', fallbackColor: '#0f172a' },
 };
 
 const textureCache = new Map();

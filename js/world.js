@@ -411,6 +411,11 @@ export async function buildWorld(THREE) {
   const runwayTex = await loadOptionalTexture(THREE, 'runwayTexture', { repeatX: 1, repeatY: 12 });
   const waterTex = await loadOptionalTexture(THREE, 'waterTexture', { repeatX: 16, repeatY: 16 });
   const buildingTex = await loadOptionalTexture(THREE, 'buildingTexture');
+  const desertTex = await loadOptionalTexture(THREE, 'desertTexture', { repeatX: 12, repeatY: 12 });
+  const mountainTex = await loadOptionalTexture(THREE, 'mountainTexture', { repeatX: 2, repeatY: 2 });
+  const helipadTex = await loadOptionalTexture(THREE, 'helipadTexture');
+  const terminalTex = await loadOptionalTexture(THREE, 'terminalTexture');
+  const cloudTex = await loadOptionalTexture(THREE, 'cloudSprite');
 
   // Boden (große Weltkarte für Europa, New York, Asien & Südamerika)
   const groundMat = new THREE.MeshStandardMaterial({
@@ -502,8 +507,23 @@ export async function buildWorld(THREE) {
     });
   };
 
+  // Wüstenregion um Kairo & Dubai
+  if (desertTex) {
+    const desert = new THREE.Mesh(
+      new THREE.PlaneGeometry(2400, 1500),
+      new THREE.MeshStandardMaterial({ map: desertTex, roughness: 0.98 })
+    );
+    desert.rotation.x = -Math.PI / 2;
+    desert.position.set(2000, 0.01, 1750);
+    world.add(desert);
+  }
+
   // Alpen im Süden (weiter entfernt hinter München für freien Anflug)
-  const rockMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 });
+  const rockMat = new THREE.MeshStandardMaterial({
+    color: mountainTex ? 0xffffff : 0x64748b,
+    map: mountainTex || null,
+    roughness: 0.9,
+  });
   const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
   for (let i = 0; i < 16; i++) {
     const x = -520 + i * 85;
@@ -572,9 +592,9 @@ export async function buildWorld(THREE) {
 
     // Terminal-Gebäude
     const terminalMat = new THREE.MeshStandardMaterial({
-      color: buildingTex ? 0xffffff : city.color,
-      map: buildingTex || null,
-      roughness: 0.6,
+      color: terminalTex ? 0xffffff : (buildingTex ? 0xffffff : city.color),
+      map: terminalTex || buildingTex || null,
+      roughness: 0.55,
     });
     const terminal = new THREE.Mesh(new THREE.BoxGeometry(26, 7, 14), terminalMat);
     terminal.position.set(56, 3.5, 0);
@@ -634,7 +654,10 @@ export async function buildWorld(THREE) {
 
       const pad = new THREE.Mesh(
         new THREE.CylinderGeometry(8.2, 8.2, 0.4, 20),
-        new THREE.MeshStandardMaterial({ color: 0x334155 })
+        new THREE.MeshStandardMaterial({
+          color: helipadTex ? 0xffffff : 0x334155,
+          map: helipadTex || null,
+        })
       );
       pad.position.set(92, heliTowerH + 0.25, 46);
       const ring = new THREE.Mesh(
@@ -692,19 +715,31 @@ export async function buildWorld(THREE) {
     });
   });
 
-  // Wolken
+  // Wolken (Sprite-Textur falls vorhanden, sonst Low-Poly-Kugeln)
   const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
-  for (let i = 0; i < 18; i++) {
-    const cloud = new THREE.Group();
-    const puffs = 3 + (i % 3);
-    for (let p = 0; p < puffs; p++) {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(6 + (p % 2) * 3, 10, 8), cloudMat);
-      puff.position.set(p * 6 - 6, (p % 2) * 2, (p % 3) * 2);
-      puff.scale.y = 0.55;
-      cloud.add(puff);
+  for (let i = 0; i < 22; i++) {
+    const cx = ((i * 213) % 2400) - 900;
+    const cy = 95 + (i % 5) * 18;
+    const cz = -900 + ((i * 157) % 2000);
+    if (cloudTex) {
+      const sp = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.92, depthWrite: false })
+      );
+      sp.scale.set(58 + (i % 3) * 16, 28 + (i % 3) * 8, 1);
+      sp.position.set(cx, cy, cz);
+      world.add(sp);
+    } else {
+      const cloud = new THREE.Group();
+      const puffs = 3 + (i % 3);
+      for (let p = 0; p < puffs; p++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(6 + (p % 2) * 3, 10, 8), cloudMat);
+        puff.position.set(p * 6 - 6, (p % 2) * 2, (p % 3) * 2);
+        puff.scale.y = 0.55;
+        cloud.add(puff);
+      }
+      cloud.position.set(cx, cy, cz);
+      world.add(cloud);
     }
-    cloud.position.set(((i * 73) % 360) - 180, 75 + (i % 5) * 14, -40 - ((i * 53) % 440));
-    world.add(cloud);
   }
 
   return { world, runwayZones, colliders };
