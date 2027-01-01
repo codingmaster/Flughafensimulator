@@ -75,25 +75,35 @@ export async function buildPlaneMesh(THREE, config) {
 
   const fuselageTex = await loadOptionalTexture(THREE, 'fuselageTexture');
   const wingTex = await loadOptionalTexture(THREE, 'wingTexture');
+  const tailFinTex = await loadOptionalTexture(THREE, 'tailFinTexture');
+  const engineTex = await loadOptionalTexture(THREE, 'engineMetalTexture');
 
   const bodyMat = new THREE.MeshStandardMaterial({
     color: fuselageTex ? 0xffffff : (config.color || getFallbackColor('fuselageTexture')),
     map: fuselageTex || null,
-    roughness: 0.4,
-    metalness: 0.15,
+    roughness: 0.28,
+    metalness: 0.3,
   });
 
   const wingMat = new THREE.MeshStandardMaterial({
     color: wingTex ? 0xffffff : getFallbackColor('wingTexture'),
     map: wingTex || null,
-    roughness: 0.5,
-    metalness: 0.1,
+    roughness: 0.35,
+    metalness: 0.25,
   });
 
   const darkMat = new THREE.MeshStandardMaterial({
-    color: 0x1e293b,
-    roughness: 0.4,
-    metalness: 0.4,
+    color: engineTex ? 0xffffff : 0x1e293b,
+    map: engineTex || null,
+    roughness: 0.32,
+    metalness: 0.55,
+  });
+
+  const tailFinMat = new THREE.MeshStandardMaterial({
+    color: tailFinTex ? 0xffffff : (config.color || '#0284c7'),
+    map: tailFinTex || null,
+    roughness: 0.3,
+    metalness: 0.25,
   });
 
   const glassMat = new THREE.MeshStandardMaterial({
@@ -136,6 +146,14 @@ export async function buildPlaneMesh(THREE, config) {
   wings.castShadow = true;
   group.add(wings);
 
+  // Navigationslichter an den Flügelspitzen (links rot, rechts grün)
+  const navGeo = new THREE.SphereGeometry(0.18, 8, 8);
+  const leftNav = new THREE.Mesh(navGeo, new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+  leftNav.position.set(-w.span / 2, -f.radius * 0.1 + 0.1, -f.length * 0.04);
+  const rightNav = new THREE.Mesh(navGeo, new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+  rightNav.position.set(w.span / 2, -f.radius * 0.1 + 0.1, -f.length * 0.04);
+  group.add(leftNav, rightNav);
+
   if (w.id === 'swept') {
     const tipGeo = new THREE.BoxGeometry(w.span * 0.25, 0.16, w.chord * 0.8);
     const leftTip = new THREE.Mesh(tipGeo, accentMat);
@@ -150,13 +168,13 @@ export async function buildPlaneMesh(THREE, config) {
   // 3. Leitwerk / Heck
   const tailZ = f.length / 2 - 0.55;
   if (t.style === 'classic') {
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.8, 1.3), bodyMat);
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.8, 1.3), tailFinMat);
     fin.position.set(0, 0.9 + f.radius * 0.4, tailZ);
     const hStab = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 0.9), wingMat);
     hStab.position.set(0, 0.2, tailZ + 0.1);
     group.add(fin, hStab);
   } else if (t.style === 'ttail') {
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, 1.3), bodyMat);
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, 1.3), tailFinMat);
     fin.position.set(0, 1.1 + f.radius * 0.4, tailZ);
     const hStab = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.14, 0.9), accentMat);
     hStab.position.set(0, 2.15 + f.radius * 0.4, tailZ + 0.1);

@@ -23,6 +23,8 @@ export const ASSET_MANIFEST = {
   brickLandmarkTexture: { path: 'assets/images/brick_landmark_tex.png', fallbackColor: '#991b1b' },
   marbleLandmarkTexture: { path: 'assets/images/marble_landmark_tex.png', fallbackColor: '#f1f5f9' },
   worldmapBg: { path: 'assets/images/worldmap_bg.png', fallbackColor: '#0f172a' },
+  tailFinTexture: { path: 'assets/images/tail_fin_tex.png', fallbackColor: '#0284c7' },
+  engineMetalTexture: { path: 'assets/images/engine_metal_tex.png', fallbackColor: '#334155' },
 };
 
 const textureCache = new Map();
