@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { CITIES, PAINT_COLORS, PARTS, ROUTES, computePlaneStats } from './parts.js?v=20261227';
-import { buildPlaneMesh } from './planeBuilder.js?v=20261227';
-import { buildRouteRings, buildWorld } from './world.js?v=20261227';
-import { ASSET_MANIFEST, loadOptionalTexture } from './assets.js?v=20261227';
+import { CITIES, PAINT_COLORS, PARTS, ROUTES, computePlaneStats } from './parts.js?v=20270101';
+import { buildPlaneMesh } from './planeBuilder.js?v=20270101';
+import { buildRouteRings, buildWorld } from './world.js?v=20270101';
+import { ASSET_MANIFEST, loadOptionalTexture } from './assets.js?v=20270101';
 
 // Spielzustand
 const state = {
