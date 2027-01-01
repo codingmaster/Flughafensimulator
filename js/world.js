@@ -330,6 +330,19 @@ export async function buildWorld(THREE) {
     world.add(r);
   });
 
+  // Kollisionsliste früh anlegen (wird auch für Berge & Sehenswürdigkeiten genutzt)
+  const runwayZones = [];
+  const colliders = [];
+  const addCollider = (cityX, cityZ, localX, localZ, w, h, d) => {
+    colliders.push({
+      minX: cityX + localX - w / 2,
+      maxX: cityX + localX + w / 2,
+      minZ: cityZ + localZ - d / 2,
+      maxZ: cityZ + localZ + d / 2,
+      maxY: h,
+    });
+  };
+
   // Alpen im Süden (weiter entfernt hinter München für freien Anflug)
   const rockMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 });
   const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
@@ -347,18 +360,7 @@ export async function buildWorld(THREE) {
     addCollider(0, 0, x, z, r * 1.15, h * 0.9, r * 1.15);
   }
 
-  // Beide Städte mit Startbahn und Gebäuden
-  const runwayZones = [];
-  const colliders = [];
-  const addCollider = (cityX, cityZ, localX, localZ, w, h, d) => {
-    colliders.push({
-      minX: cityX + localX - w / 2,
-      maxX: cityX + localX + w / 2,
-      minZ: cityZ + localZ - d / 2,
-      maxZ: cityZ + localZ + d / 2,
-      maxY: h,
-    });
-  };
+  // Alle Städte mit Startbahn und Gebäuden
   CITIES.forEach((city) => {
     const cityGroup = new THREE.Group();
     cityGroup.position.set(city.x, 0, city.z);
