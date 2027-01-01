@@ -355,40 +355,44 @@ function renderMapToCanvas(ctx, w, h, big = false) {
   // Städte
   CITIES.forEach((c) => {
     const p = toMap(c.x, c.z);
+    const isStart = c.id === state.currentCityId;
     const isDest = c.id === state.flight.destinationId;
     const isVisited = state.visitedCities.includes(c.id);
-    if (isDest) {
-      ctx.strokeStyle = '#facc15';
+    if (isDest || isStart) {
+      ctx.strokeStyle = isDest ? '#facc15' : '#38bdf8';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(p.mx, p.my, big ? 9 : 6, 0, Math.PI * 2);
+      ctx.arc(p.mx, p.my, big ? 9 : 6.5, 0, Math.PI * 2);
       ctx.stroke();
     }
-    ctx.fillStyle = isDest ? '#facc15' : (isVisited ? '#4ade80' : '#e2e8f0');
+    ctx.fillStyle = isDest ? '#facc15' : (isStart ? '#38bdf8' : (isVisited ? '#4ade80' : '#e2e8f0'));
     ctx.beginPath();
-    ctx.arc(p.mx, p.my, big ? 5 : 2.8, 0, Math.PI * 2);
+    ctx.arc(p.mx, p.my, big ? 5 : 3.2, 0, Math.PI * 2);
     ctx.fill();
 
-    if (big || isDest) {
-      ctx.fillStyle = isDest ? '#fef08a' : '#e2e8f0';
-      ctx.font = big ? (isDest ? 'bold 12px system-ui' : '11px system-ui') : 'bold 9px system-ui';
-      ctx.fillText(c.name.split(' ')[0], p.mx + (big ? 8 : 5), p.my + 3);
+    if (big || isDest || isStart) {
+      ctx.fillStyle = isDest ? '#fef08a' : (isStart ? '#7dd3fc' : '#e2e8f0');
+      ctx.font = big ? (isDest ? 'bold 12px system-ui' : '11px system-ui') : 'bold 10px system-ui';
+      ctx.fillText(c.name.split(' ')[0], p.mx + (big ? 8 : 6), p.my + 3);
     }
   });
 
-  // Flugzeug-Position
+  // Flugzeug-Position (roter Pfeil)
   const pl = toMap(planeMesh.position.x, planeMesh.position.z);
   ctx.save();
   ctx.translate(pl.mx, pl.my);
   ctx.rotate(-state.flight.heading);
-  ctx.fillStyle = '#4ade80';
+  ctx.fillStyle = '#ef4444';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.moveTo(0, big ? -9 : -5);
-  ctx.lineTo(big ? 6 : 3.5, big ? 7 : 4);
-  ctx.lineTo(0, big ? 3 : 2);
-  ctx.lineTo(big ? -6 : -3.5, big ? 7 : 4);
+  ctx.moveTo(0, big ? -10 : -7);
+  ctx.lineTo(big ? 7 : 5, big ? 8 : 5.5);
+  ctx.lineTo(0, big ? 3.5 : 2.5);
+  ctx.lineTo(big ? -7 : -5, big ? 8 : 5.5);
   ctx.closePath();
   ctx.fill();
+  ctx.stroke();
   ctx.restore();
 }
 
