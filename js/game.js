@@ -294,9 +294,18 @@ function renderMapToCanvas(ctx, w, h, big = false) {
   if (!ctx || !planeMesh) return;
   ctx.clearRect(0, 0, w, h);
 
-  // Eigenes Weltkarten-Bild als Hintergrund nutzen, falls geladen
-  if (big && worldmapBgImg.complete && worldmapBgImg.naturalWidth > 0) {
-    ctx.drawImage(worldmapBgImg, 0, 0, w, h);
+  // Neutraler Karten-Hintergrund mit feinem Raster (exakte Positionen!)
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, w, h);
+  if (big) {
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < w; gx += 48) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for (let gy = 0; gy < h; gy += 48) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
   }
 
   // Welt-Grenzen (20 Städte inkl. New York, Rio, Dubai, Tokio)
