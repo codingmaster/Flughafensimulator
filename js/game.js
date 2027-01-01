@@ -271,6 +271,108 @@ const elCompass = document.getElementById('compass-widget');
 const elCompassArrow = document.getElementById('compass-arrow');
 const elCompassLabel = document.getElementById('compass-label');
 const elMinimap = document.getElementById('minimap');
+const elWorldmapOverlay = document.getElementById('worldmap-overlay');
+const elWorldmapCanvas = document.getElementById('worldmap-canvas');
+const elBtnCloseWorldmap = document.getElementById('btn-close-worldmap');
+const worldmapCtx = elWorldmapCanvas ? elWorldmapCanvas.getContext('2d') : null;
+
+function renderMapToCanvas(ctx, w, h, big = false) {
+  if (!ctx || !planeMesh) return;
+  ctx.clearRect(0, 0, w, h);
+
+  // Welt-Grenzen (20 Städte inkl. New York, Rio, Dubai, Tokio)
+  const minX = -2550;
+  const maxX = 3650;
+  const minZ = -2400;
+  const maxZ = 2400;
+  const pad = big ? 28 : 12;
+  const toMap = (x, z) => ({
+    mx: pad + ((x - minX) / (maxX - minX)) * (w - pad * 2),
+    my: pad + ((z - minZ) / (maxZ - minZ)) * (h - pad * 2),
+  });
+
+  // Ozeane zeichnen
+  ctx.fillStyle = 'rgba(2, 132, 199, 0.35)';
+  [
+    { x: -1650, z: 200, w: 920, d: 4600 },
+    { x: 300, z: -2650, w: 5400, d: 1100 },
+    { x: 350, z: 1620, w: 3200, d: 760 },
+    { x: 2650, z: 2350, w: 2800, d: 1600 },
+    { x: 4250, z: -300, w: 1600, d: 5200 },
+  ].forEach((o) => {
+    const p1 = toMap(o.x - o.w / 2, o.z - o.d / 2);
+    const p2 = toMap(o.x + o.w / 2, o.z + o.d / 2);
+    ctx.fillRect(p1.mx, p1.my, p2.mx - p1.mx, p2.my - p1.my);
+  });
+
+  // Aktive Route
+  const start = getCity(state.currentCityId);
+  const dest = getCity(state.flight.destinationId);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+  ctx.lineWidth = big ? 2.5 : 1.5;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  const sPt = toMap(start.x, start.z);
+  ctx.moveTo(sPt.mx, sPt.my);
+  routeRings.forEach((r) => {
+    const p = toMap(r.x, r.z);
+    ctx.lineTo(p.mx, p.my);
+  });
+  const dPt = toMap(dest.x, dest.z);
+  ctx.lineTo(dPt.mx, dPt.my);
+  ctx.stroke();
+  ctx.restore();
+
+  // Städte
+  CITIES.forEach((c) => {
+    const p = toMap(c.x, c.z);
+    const isDest = c.id === state.flight.destinationId;
+    const isVisited = state.visitedCities.includes(c.id);
+    if (isDest) {
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p.mx, p.my, big ? 9 : 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = isDest ? '#facc15' : (isVisited ? '#4ade80' : '#e2e8f0');
+    ctx.beginPath();
+    ctx.arc(p.mx, p.my, big ? 5 : 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (big || isDest) {
+      ctx.fillStyle = isDest ? '#fef08a' : '#e2e8f0';
+      ctx.font = big ? (isDest ? 'bold 12px system-ui' : '11px system-ui') : 'bold 9px system-ui';
+      ctx.fillText(c.name.split(' ')[0], p.mx + (big ? 8 : 5), p.my + 3);
+    }
+  });
+
+  // Flugzeug-Position
+  const pl = toMap(planeMesh.position.x, planeMesh.position.z);
+  ctx.save();
+  ctx.translate(pl.mx, pl.my);
+  ctx.rotate(-state.flight.heading);
+  ctx.fillStyle = '#4ade80';
+  ctx.beginPath();
+  ctx.moveTo(0, big ? -9 : -5);
+  ctx.lineTo(big ? 6 : 3.5, big ? 7 : 4);
+  ctx.lineTo(0, big ? 3 : 2);
+  ctx.lineTo(big ? -6 : -3.5, big ? 7 : 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+elMinimap?.addEventListener('click', () => {
+  if (elWorldmapOverlay) {
+    elWorldmapOverlay.style.display = 'flex';
+    renderMapToCanvas(worldmapCtx, elWorldmapCanvas.width, elWorldmapCanvas.height, true);
+  }
+});
+elBtnCloseWorldmap?.addEventListener('click', () => {
+  if (elWorldmapOverlay) elWorldmapOverlay.style.display = 'none';
+});
 const elMobileControls = document.getElementById('mobile-controls');
 const elBtnMobileCam = document.getElementById('btn-mobile-cam');
 const isTouchDevice = () => window.matchMedia('(hover: none) and (pointer: coarse)').matches || window.innerWidth <= 900;
@@ -1352,7 +1454,10 @@ function updateFlight(dt) {
   document.getElementById('hud-alt').textContent = `${f.altitude} m`;
   document.getElementById('hud-fuel').textContent = `${Math.round(f.fuel)}%`;
   document.getElementById('hud-dest').textContent = `${dest.name} (${dist} m)`;
-  drawMinimap();
+  if (minimapCtx) renderMapToCanvas(minimapCtx, elMinimap.width, elMinimap.height, false);
+  if (elWorldmapOverlay && elWorldmapOverlay.style.display === 'flex' && worldmapCtx) {
+    renderMapToCanvas(worldmapCtx, elWorldmapCanvas.width, elWorldmapCanvas.height, true);
+  }
 }
 
 function animate() {

@@ -36,10 +36,36 @@ function createCityLabelSprite(THREE, text, color) {
 /**
  * Erstellt erkennbare Low-Poly-Sehenswürdigkeiten je nach Stadt.
  */
+function addLandmarkLabel(THREE, cityGroup, text, x, y, z) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 384;
+  canvas.height = 72;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+  ctx.beginPath();
+  ctx.roundRect(8, 8, 368, 56, 16);
+  ctx.fill();
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = '#e0f2fe';
+  ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 192, 37);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }));
+  sprite.scale.set(42, 8, 1);
+  sprite.position.set(x, y, z);
+  cityGroup.add(sprite);
+}
+
 function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
   const reg = (lx, lz, w, h, d) => {
     if (addCollider) addCollider(cityX, cityZ, lx, lz, w, h, d);
   };
+  const label = (text, lx, ly, lz) => addLandmarkLabel(THREE, cityGroup, text, lx, ly, lz);
   if (cityId === 'berlin') {
     // Fernsehturm
     const shaft = new THREE.Mesh(
@@ -59,6 +85,7 @@ function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
     antenna.position.set(-55, 92, -35);
     cityGroup.add(shaft, sphere, antenna);
     reg(-55, -35, 14, 106, 14);
+    label('Fernsehturm', -55, 114, -35);
     // Brandenburger Tor
     const gateMat = new THREE.MeshStandardMaterial({ color: 0xe7d3b0, roughness: 0.8 });
     const topBeam = new THREE.Mesh(new THREE.BoxGeometry(28, 4.5, 8), gateMat);
@@ -251,6 +278,7 @@ function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
     sail2.rotation.z = 0.4;
     cityGroup.add(mill, sail1, sail2);
     reg(-60, -30, 14, 26, 14);
+    label('Windmühle', -60, 38, -30);
   } else if (cityId === 'zuerich') {
     // Grossmünster (Zwei weiße Türme)
     const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 });
@@ -265,6 +293,7 @@ function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
       cityGroup.add(t, cap);
     });
     reg(-60, -30, 18, 46, 26);
+    label('Grossmünster', -60, 56, -34);
   } else if (cityId === 'madrid') {
     // Puerta de Alcalá
     const mat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 });
@@ -274,6 +303,7 @@ function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
     roof.position.set(-62, 23.5, -30);
     cityGroup.add(gate, roof);
     reg(-62, -30, 36, 25, 10);
+    label('Puerta de Alcalá', -62, 34, -30);
   } else if (cityId === 'stockholm') {
     // Stadshuset (Rotes Rathaus mit goldenem Turm)
     const brick = new THREE.Mesh(new THREE.BoxGeometry(28, 18, 18), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.85 }));
@@ -284,6 +314,7 @@ function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
     spire.position.set(-50, 52, -28);
     cityGroup.add(brick, tower, spire);
     reg(-56, -28, 30, 58, 18);
+    label('Stadshuset', -50, 68, -28);
   } else if (cityId === 'athen') {
     // Parthenon (Akropolis)
     const marble = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 });
@@ -297,6 +328,7 @@ function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
     ped.position.set(-64, 27, -30);
     cityGroup.add(hill, temple, ped);
     reg(-64, -30, 44, 30, 28);
+    label('Akropolis', -64, 40, -30);
   } else if (cityId === 'istanbul') {
     // Hagia Sophia (Kuppel + 4 Minarette)
     const sand = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.8 });
@@ -312,6 +344,7 @@ function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
       cityGroup.add(min);
     });
     reg(-62, -30, 34, 44, 34);
+    label('Hagia Sophia', -62, 54, -30);
   } else if (cityId === 'kairo') {
     // Pyramiden von Gizeh
     const pyMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.9 });
@@ -326,6 +359,7 @@ function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
     p3.position.set(-48, 9, 6);
     cityGroup.add(p1, p2, p3);
     reg(-70, -34, 40, 36, 40);
+    label('Pyramiden von Gizeh', -70, 48, -34);
   } else if (cityId === 'dubai') {
     // Burj Khalifa
     const glassMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, metalness: 0.8, roughness: 0.15 });
@@ -337,6 +371,7 @@ function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
     t3.position.set(-64, 106, -32);
     cityGroup.add(t1, t2, t3);
     reg(-64, -32, 16, 126, 16);
+    label('Burj Khalifa', -64, 138, -32);
   } else if (cityId === 'tokio') {
     // Tokyo Tower
     const redMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.45 });
@@ -349,6 +384,7 @@ function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
     b2.position.set(-62, 58, -32);
     cityGroup.add(b1, b2);
     reg(-62, -32, 18, 79, 18);
+    label('Tokyo Tower', -62, 90, -32);
   } else if (cityId === 'rio') {
     // Zuckerhut & Christusstatue
     const hill = new THREE.Mesh(new THREE.ConeGeometry(28, 48, 8), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.9 }));
@@ -360,6 +396,7 @@ function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
     arms.position.set(-68, 59, -32);
     cityGroup.add(hill, body, arms);
     reg(-68, -32, 34, 62, 34);
+    label('Christusstatue', -68, 72, -32);
   }
 }
 

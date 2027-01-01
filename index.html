@@ -169,8 +169,19 @@
     </div>
   </div>
 
-  <!-- Minimap (unten links) -->
-  <canvas id="minimap" width="160" height="190" class="minimap" style="display:none;"></canvas>
+  <!-- Minimap (unten links, anklickbar zum Vergrößern) -->
+  <canvas id="minimap" width="180" height="140" class="minimap" style="display:none; cursor:pointer; pointer-events:auto;" title="Klicken für große Weltkarte (M)"></canvas>
+
+  <!-- Große Weltkarte (Overlay) -->
+  <div id="worldmap-overlay" class="overlay" style="display:none;">
+    <div class="overlay-card" style="max-width:92vw; width:760px; border-color:#38bdf8; padding:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="color:#38bdf8; margin:0; font-size:20px;">🌍 Weltkarte (20 Flughäfen)</h2>
+        <button id="btn-close-worldmap" class="btn-secondary" style="padding:6px 12px;">✕ Schließen</button>
+      </div>
+      <canvas id="worldmap-canvas" width="720" height="440" style="width:100%; height:auto; border-radius:12px; background:#0f172a; border:1px solid rgba(255,255,255,0.18);"></canvas>
+    </div>
+  </div>
 
   <!-- Hinweis-Toast -->
   <div id="toast" class="toast"></div>
