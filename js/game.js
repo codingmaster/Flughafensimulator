@@ -201,6 +201,41 @@ const elXp = document.getElementById('xp-display');
 const elCity = document.getElementById('city-display');
 const elGameOver = document.getElementById('gameover-overlay');
 const elGameOverReason = document.getElementById('gameover-reason');
+const elCrashFlash = document.getElementById('crash-flash');
+let crashParticles = [];
+let cameraShakeTimer = 0;
+
+function triggerCrashEffect(reason) {
+  state.flight.speed = 0;
+  state.flight.throttle = 0;
+  state.gameOver = true;
+  cameraShakeTimer = 0.45;
+  if (elCrashFlash) {
+    elCrashFlash.classList.add('active');
+    setTimeout(() => elCrashFlash.classList.remove('active'), 320);
+  }
+  // Einfache 3D-Explosionspartikel am Flugzeug
+  if (planeMesh) {
+    const pos = planeMesh.position.clone();
+    for (let i = 0; i < 18; i++) {
+      const p = new THREE.Mesh(
+        new THREE.BoxGeometry(1.4, 1.4, 1.4),
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xf97316 : 0xfacc15 })
+      );
+      p.position.copy(pos);
+      scene.add(p);
+      crashParticles.push({
+        mesh: p,
+        vx: (Math.random() - 0.5) * 42,
+        vy: Math.random() * 28 + 6,
+        vz: (Math.random() - 0.5) * 42,
+        life: 0.9,
+      });
+    }
+  }
+  elGameOverReason.textContent = reason;
+  elGameOver.style.display = 'flex';
+}
 const elBtnRetry = document.getElementById('btn-retry');
 const elBtnGameOverHangar = document.getElementById('btn-gameover-hangar');
 const elLevelComplete = document.getElementById('levelcomplete-overlay');
@@ -270,11 +305,11 @@ function drawMinimap() {
   const h = elMinimap.height;
   minimapCtx.clearRect(0, 0, w, h);
 
-  // Welt-Grenzen für Europa + New York (x: -2450..1050, z: -1900..1380)
-  const minX = -2450;
-  const maxX = 1050;
-  const minZ = -1900;
-  const maxZ = 1380;
+  // Welt-Grenzen für erweiterte Weltkarte (20 Städte inkl. New York, Rio, Dubai, Tokio)
+  const minX = -2550;
+  const maxX = 3650;
+  const minZ = -2400;
+  const maxZ = 2400;
   const toMap = (x, z) => ({
     mx: 12 + ((x - minX) / (maxX - minX)) * (w - 24),
     my: 12 + ((z - minZ) / (maxZ - minZ)) * (h - 24),
@@ -1115,7 +1150,7 @@ function updateFlight(dt) {
     }
   });
 
-  // Gebäude-Kollision prüfen (Gebäude sind undurchdringbar)
+  // Gebäude-, Berg- & Sehenswürdigkeits-Kollision prüfen (undurchdringbar!)
   const hitBuilding =
     f.speed > 2 &&
     colliders.some(
@@ -1127,11 +1162,7 @@ function updateFlight(dt) {
         planeMesh.position.y < c.maxY
     );
   if (hitBuilding && !f.flightRewardClaimed) {
-    f.speed = 0;
-    f.throttle = 0;
-    state.gameOver = true;
-    elGameOverReason.textContent = 'Du bist gegen ein Gebäude geflogen!';
-    elGameOver.style.display = 'flex';
+    triggerCrashEffect('💥 Zusammenstoß mit einem Gebäude, Berg oder einer Sehenswürdigkeit!');
     return;
   }
 
@@ -1349,6 +1380,26 @@ function animate() {
     }
   } else {
     updateFlight(dt);
+  }
+
+  // Crash-Partikel & Kamera-Wackeln aktualisieren
+  if (cameraShakeTimer > 0) {
+    cameraShakeTimer = Math.max(0, cameraShakeTimer - dt);
+    camera.position.x += (Math.random() - 0.5) * 2.2;
+    camera.position.y += (Math.random() - 0.5) * 2.2;
+  }
+  for (let i = crashParticles.length - 1; i >= 0; i--) {
+    const pt = crashParticles[i];
+    pt.life -= dt;
+    pt.mesh.position.x += pt.vx * dt;
+    pt.mesh.position.y += pt.vy * dt;
+    pt.mesh.position.z += pt.vz * dt;
+    pt.vy -= 26 * dt;
+    pt.mesh.scale.setScalar(Math.max(0.01, pt.life));
+    if (pt.life <= 0) {
+      scene.remove(pt.mesh);
+      crashParticles.splice(i, 1);
+    }
   }
 
   renderer.render(scene, camera);

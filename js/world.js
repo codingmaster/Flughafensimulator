@@ -36,7 +36,10 @@ function createCityLabelSprite(THREE, text, color) {
 /**
  * Erstellt erkennbare Low-Poly-Sehenswürdigkeiten je nach Stadt.
  */
-function addCityLandmark(THREE, cityGroup, cityId) {
+function addCityLandmark(THREE, cityGroup, cityId, addCollider, cityX, cityZ) {
+  const reg = (lx, lz, w, h, d) => {
+    if (addCollider) addCollider(cityX, cityZ, lx, lz, w, h, d);
+  };
   if (cityId === 'berlin') {
     // Fernsehturm
     const shaft = new THREE.Mesh(
@@ -55,6 +58,7 @@ function addCityLandmark(THREE, cityGroup, cityId) {
     );
     antenna.position.set(-55, 92, -35);
     cityGroup.add(shaft, sphere, antenna);
+    reg(-55, -35, 14, 106, 14);
     // Brandenburger Tor
     const gateMat = new THREE.MeshStandardMaterial({ color: 0xe7d3b0, roughness: 0.8 });
     const topBeam = new THREE.Mesh(new THREE.BoxGeometry(28, 4.5, 8), gateMat);
@@ -249,16 +253,37 @@ export async function buildWorld(THREE) {
   const waterTex = await loadOptionalTexture(THREE, 'waterTexture', { repeatX: 16, repeatY: 16 });
   const buildingTex = await loadOptionalTexture(THREE, 'buildingTexture');
 
-  // Boden (große Karte für Europa)
+  // Boden (große Weltkarte für Europa, New York, Asien & Südamerika)
   const groundMat = new THREE.MeshStandardMaterial({
     color: grassTex ? 0xffffff : getFallbackColor('grassTexture'),
     map: grassTex || null,
     roughness: 0.95,
   });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(7600, 5600), groundMat);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(11000, 9000), groundMat);
   ground.rotation.x = -Math.PI / 2;
-  ground.position.set(-900, -0.05, -250);
+  ground.position.set(400, -0.05, 0);
   world.add(ground);
+
+  // Ozeane (Atlantik, Nordsee, Mittelmeer, Indischer Ozean, Pazifik)
+  const oceanMat = new THREE.MeshStandardMaterial({
+    color: waterTex ? 0xffffff : getFallbackColor('waterTexture'),
+    map: waterTex || null,
+    roughness: 0.22,
+    metalness: 0.25,
+  });
+  const oceans = [
+    { x: -1650, z: 200, w: 920, d: 4600 },    // Atlantik (zwischen Europa & Amerika)
+    { x: 300, z: -2650, w: 5400, d: 1100 },   // Nordsee / Nordpolarmeer
+    { x: 350, z: 1620, w: 3200, d: 760 },     // Mittelmeer
+    { x: 2650, z: 2350, w: 2800, d: 1600 },   // Indischer Ozean
+    { x: 4250, z: -300, w: 1600, d: 5200 },   // Pazifik (östlich von Tokio)
+  ];
+  oceans.forEach((o) => {
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.d), oceanMat);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.set(o.x, 0.02, o.z);
+    world.add(plane);
+  });
 
   // Ländergrenzen in 3D auf dem Boden einzeichnen (gelb-weiße Linien)
   const borderMat = new THREE.LineBasicMaterial({ color: 0xfef08a, linewidth: 2 });
@@ -318,6 +343,8 @@ export async function buildWorld(THREE) {
     const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.42, h * 0.36, 7), snowMat);
     cap.position.set(x, h * 0.82 - 2, z);
     world.add(peak, cap);
+    // Berg als echtes Hindernis registrieren (nicht durchfliegbar!)
+    addCollider(0, 0, x, z, r * 1.15, h * 0.9, r * 1.15);
   }
 
   // Beide Städte mit Startbahn und Gebäuden
@@ -458,7 +485,8 @@ export async function buildWorld(THREE) {
       cityGroup.add(pad, ring);
     }
 
-    // Sehenswürdigkeit der Stadt hinzufügen
+    // Sehenswürdigkeit der Stadt hinzufügen (mit Kollision!)
+    addCityLandmark(THREE, cityGroup, city.id, addCollider, city.x, city.z);
     addCityLandmark(THREE, cityGroup, city.id);
 
     // Großes schwebendes Stadtnamen-Schild in der Luft
